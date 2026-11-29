@@ -12,7 +12,9 @@ Pipeline:
        plus stress cases (pathway change, reference leakage) and an
        ablation (NLMS settings with the normalisation switched off).
     3. Time each method with a warm-up run and repeated timed runs.
-    4. Save CSV tables and run metadata to the config's output directory.
+    4. Save CSV tables, example traces and run metadata to the config's
+       output directory. Figures are drawn from these files by
+       plot_results.py.
 
 The clean ECG is used only to compute metrics, never by the filters or
 for choosing settings on test data.
@@ -133,6 +135,33 @@ def evaluate(cfg, methods, selected, warmup):
     return rows
 
 
+def save_traces(cfg, methods, selected, out):
+    """Save signals needed for the waveform and tracking figures.
+
+    * example: one test recording at the stress scale (no stress option).
+    * tracking: per-sample squared error averaged over all test seeds for
+      the pathway-change case, showing how fast each method re-adapts.
+    """
+    st = cfg["stress"]
+    runs = {name: (func, selected[name]["M"], selected[name]["mu"])
+            for name, func in methods.items()}
+    seed = cfg["test_seeds"][0]
+    clean, d, r = recording(cfg, seed, st["scale"])
+    traces = {"fs": cfg["fs"], "example_seed": seed,
+              "example_scale": st["scale"], "change_at": st["change_at"],
+              "example_clean": clean, "example_measured": d}
+    for name, (func, M, mu) in runs.items():
+        traces[f"example_{name}"] = run_filter(func, d, r, M, mu)
+    for name, (func, M, mu) in runs.items():
+        sq = np.zeros(int(cfg["seconds"] * cfg["fs"]))
+        for s in cfg["test_seeds"]:
+            clean, d, r = recording(cfg, s, st["scale"],
+                                    change_at=st["change_at"])
+            sq += (run_filter(func, d, r, M, mu) - clean) ** 2
+        traces[f"tracking_{name}"] = sq / len(cfg["test_seeds"])
+    np.savez_compressed(out / "traces.npz", **traces)
+
+
 def summarise(rows):
     """Paired comparisons per condition (b minus a, in dB)."""
     pairs = [("lms", "nlms"), ("input", "lms"), ("input", "nlms"),
@@ -215,8 +244,9 @@ def main(argv=None):
     result_rows = evaluate(cfg, methods, selected, warmup)
     summary_rows = summarise(result_rows)
 
-    print("[3/4] Timing ...")
+    print("[3/4] Timing and saving example traces ...")
     timing_rows = time_methods(cfg, methods, selected)
+    save_traces(cfg, methods, selected, out)
 
     print(f"[4/4] Writing results to {out}/")
     write_csv(out / "tuning.csv", tuning_rows)
