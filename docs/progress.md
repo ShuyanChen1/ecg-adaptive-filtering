@@ -13,7 +13,6 @@
 - Added synthetic data generator (from course guide) with pytest checks.
 - Tested on Windows, Python 3.14.10.
 
-
 ### Baseline
 - Implemented LMS baseline (`src/baseline.py`) following the course guide
   notation; prediction and residual are computed before the weight update.
@@ -29,7 +28,8 @@
   Warm-up fixed in advance at 1 s (250 samples) for all methods.
 - Next: add stress cases (changing pathway, reference leakage) to the
   data generator, then implement NLMS.
-  ### Stress cases
+  
+### Stress cases
 - Added stress options to the data generator: pathway change at a given
   time, and reference leakage r <- r + leakage * s. Default outputs are
   unchanged. Found that comparing r1 - r0 with 0.2 * s needs an absolute
