@@ -1,0 +1,16 @@
+{
+  "description": "Quick installation check: tiny grid, few seeds. Not a scientific result.",
+  "fs": 250,
+  "seconds": 12,
+  "warmup_seconds": 1.0,
+  "scales": [1.0, 10.0],
+  "validation_seeds": [100, 101],
+  "test_seeds": [1000, 1001, 1002],
+  "filter_lengths": [3],
+  "lms_mu": [0.005, 0.05],
+  "nlms_mu": [0.05, 0.2],
+  "nlms_eps": 1e-8,
+  "stress": {"scale": 1.0, "change_at": 6.0, "leakage": 0.2},
+  "timing": {"scale": 1.0, "seed": 1000, "repeats": 3},
+  "output_dir": "results/smoke"
+}
