@@ -1,6 +1,18 @@
+"""Synthetic ECG-like signals for reference-noise cancellation.
+
+The generator follows the EEP55C36 Track B mathematical guide (course
+material). It is a simplified pulse model, not a physiological simulator.
+Two optional stress options are added: a pathway that changes during the
+recording, and leakage of the clean ECG into the reference.
+"""
 import numpy as np
 
-def make_ecg(seed, seconds=12, fs=250, scale=1.0):
+PATHWAY = np.array([0.35, -0.15, 0.08])
+CHANGED_PATHWAY = np.array([-0.30, 0.20, 0.10])
+
+
+def make_ecg(seed, seconds=12, fs=250, scale=1.0,
+             change_at=None, leakage=0.0):
     """Generate one synthetic recording.
 
     Parameters
@@ -12,7 +24,13 @@ def make_ecg(seed, seconds=12, fs=250, scale=1.0):
     fs : int
         Sample rate in Hz.
     scale : float
-        Amplitude of the reference (and therefore of the interference).
+        Amplitude of the interference source (and therefore of the reference).
+    change_at : float or None
+        If given, the interference pathway switches from PATHWAY to
+        CHANGED_PATHWAY at this time in seconds (stress case).
+    leakage : float
+        Fraction of the clean ECG added to the returned reference,
+        r <- r + leakage * s (violates the uncorrelated assumption).
 
     Returns
     -------
@@ -22,8 +40,11 @@ def make_ecg(seed, seconds=12, fs=250, scale=1.0):
     measured : ndarray, shape (N,)
         d_n = s_n + interference + small sensor noise.
     reference : ndarray, shape (N,)
-        r_n, 50 Hz sinusoid plus noise; the interference is r convolved
-        with an unknown 3-tap pathway.
+        r_n: 50 Hz sinusoid plus noise (plus leakage * s_n if requested).
+        The interference is the leak-free source convolved with the pathway.
+
+    With the default options the output is identical to the course-guide
+    generator for the same seed.
     """
     rng = np.random.default_rng(seed)
     t = np.arange(int(seconds*fs)) / fs
@@ -42,13 +63,19 @@ def make_ecg(seed, seconds=12, fs=250, scale=1.0):
                 -0.5*((t-beat-offset)/width)**2)
 
     phase = rng.uniform(0, 2*np.pi)
-    reference = scale * (
+    source = scale * (
         np.sin(2*np.pi*50*t+phase)
         + 0.2*rng.normal(size=len(t)))
 
-    pathway = np.array([0.35, -0.15, 0.08])
     interference = np.convolve(
-        reference, pathway, mode="full")[:len(t)]
+        source, PATHWAY, mode="full")[:len(t)]
+    if change_at is not None:
+        changed = np.convolve(
+            source, CHANGED_PATHWAY, mode="full")[:len(t)]
+        switch = t >= change_at
+        interference[switch] = changed[switch]
+
     measured = clean + interference
     measured += 0.02*rng.normal(size=len(t))
+    reference = source + leakage * clean
     return clean, measured, reference
