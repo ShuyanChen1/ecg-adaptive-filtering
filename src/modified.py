@@ -43,11 +43,11 @@ def nlms(d, r, M, mu, eps=1e-8):
 
     w = np.zeros(M)
     e = np.empty(len(d))
-
     for n in range(len(d)):
-        x = np.array([r[n - j] if n >= j else 0.0 for j in range(M)])
-
+        x = np.zeros(M)
+        for j in range(M):
+            if n - j >= 0:
+                x[j] = r[n - j]
         e[n] = d[n] - w @ x
         w = w + mu / (eps + x @ x) * e[n] * x
-
     return e, w
