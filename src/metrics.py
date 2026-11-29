@@ -2,7 +2,7 @@
 
 All metrics compare an estimate with the clean synthetic ECG and ignore
 the first `warmup` samples, during which the adaptive filter is still
-converging.
+converging. Definitions follow the EEP55C36 Track B guide.
 """
 import numpy as np
 
