@@ -4,6 +4,7 @@
 - Created repository and `feature/ecg-data` branch.
 
 ## 2026-11-29
+- Selected Track B: adaptive ECG noise cancellation (Thakor & Zhu, 1991).
 - Baseline: LMS reference-noise canceller. Planned change: normalised
   LMS (NLMS), step size divided by reference-vector energy.
 - Hypothesis: NLMS is insensitive to reference scale, so one validated
@@ -11,8 +12,9 @@
   or diverge.
 - Added synthetic data generator (from course guide) with pytest checks.
 - Tested on Windows, Python 3.14.10.
-- Next: implement LMS baseline with hand-computed tests.
 
+
+### Baseline
 - Implemented LMS baseline (`src/baseline.py`) following the course guide
   notation; prediction and residual are computed before the weight update.
 - Verification (`tests/test_baseline.py`):
@@ -27,8 +29,8 @@
   Warm-up fixed in advance at 1 s (250 samples) for all methods.
 - Next: add stress cases (changing pathway, reference leakage) to the
   data generator, then implement NLMS.
-
-  - Added stress options to the data generator: pathway change at a given
+  ### Stress cases
+- Added stress options to the data generator: pathway change at a given
   time, and reference leakage r <- r + leakage * s. Default outputs are
   unchanged. Found that comparing r1 - r0 with 0.2 * s needs an absolute
   tolerance: tiny ECG values (~1e-33) vanish when added to r (~0.5).
