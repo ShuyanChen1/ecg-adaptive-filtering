@@ -91,12 +91,12 @@
       "mean_val_snr_db": 13.923212681609208
     }
   },
-  "git_commit": "b31ef8b85b56dd56e485fb5d1f2b0f5464d80f9f",
+  "git_commit": "cd454020321bf7a0e1abce5a3cd962ad941203ea",
   "git_dirty": false,
   "python": "3.14.10 (tags/v3.14.10:b703b2c, Oct 25 2026, 17:36:52) [MSC v.1944 64 bit (AMD64)]",
   "numpy": "2.5.5",
   "scipy": "1.18.1",
   "platform": "Windows-11-10.0.26300-SP0",
   "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
-  "total_seconds": 18.562559799989685
+  "total_seconds": 16.689697799971327
 }
