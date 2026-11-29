@@ -48,7 +48,6 @@ def nlms(d, r, M, mu, eps=1e-8):
         x = np.array([r[n - j] if n >= j else 0.0 for j in range(M)])
 
         e[n] = d[n] - w @ x
-        # CHANGE vs baseline: step size divided by reference energy
         w = w + mu / (eps + x @ x) * e[n] * x
 
     return e, w

@@ -32,14 +32,13 @@ def lms(d, r, M, mu):
     if d.shape != r.shape or d.ndim != 1:
         raise ValueError("d and r must be 1-D arrays of equal length")
 
-    w = np.zeros(M)          # filter coefficients, start at zero
-    e = np.empty(len(d))     # output: cleaned signal
+    w = np.zeros(M)
+    e = np.empty(len(d))
 
     for n in range(len(d)):
-        # x_n = [r_n, r_{n-1}, ..., r_{n-M+1}], zero before the recording
         x = np.array([r[n - j] if n >= j else 0.0 for j in range(M)])
 
-        e[n] = d[n] - w @ x  # predict interference, subtract it
-        w = w + mu * e[n] * x  # LMS update (after computing e[n])
+        e[n] = d[n] - w @ x
+        w = w + mu * e[n] * x
 
     return e, w
