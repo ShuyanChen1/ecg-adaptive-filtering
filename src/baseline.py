@@ -32,14 +32,24 @@ def lms(d, r, M, mu):
     if d.shape != r.shape or d.ndim != 1:
         raise ValueError("d and r must be 1-D arrays of equal length")
 
-    w = np.zeros(M)          # filter coefficients, start at zero
-    e = np.empty(len(d))     # output: cleaned signal
-
+    
+    # Coefficients start at zero, so the first
+    # outputs equal the input. They are reset for every recording.
+    w = np.zeros(M)
+    e = np.empty(len(d))
+    # one prediction and one update per sample.
     for n in range(len(d)):
-        # x_n = [r_n, r_{n-1}, ..., r_{n-M+1}], zero before the recording
-        x = np.array([r[n - j] if n >= j else 0.0 for j in range(M)])
-
-        e[n] = d[n] - w @ x  # predict interference, subtract it
-        w = w + mu * e[n] * x  # LMS update (after computing e[n])
-
+        # Reference vector x_n = [r_n, r_{n-1}, ..., r_{n-M+1}]^T.
+        # Samples before the recording starts (n - j < 0) are taken as 0.
+        x = np.zeros(M)
+        for j in range(M):
+            if n - j >= 0:
+                x[j] = r[n - j]
+            # w @ x predicts the interference from the reference; subtracting
+            # it leaves the cleaned ECG estimate e_n = d_n - w^T x_n.
+            # Uses w_n BEFORE the update below.
+        e[n] = d[n] - w @ x
+        # LMS update: stochastic-gradient step on J(w), using the
+        # single sample e_n x_n in place of the expectation E[e_n x_n].
+        w = w + mu * e[n] * x
     return e, w
