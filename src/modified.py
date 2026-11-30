@@ -41,13 +41,20 @@ def nlms(d, r, M, mu, eps=1e-8):
     if eps < 0:
         raise ValueError("eps must be non-negative")
 
+    
+    # Initialisation and reference vector are identical to the baseline.
     w = np.zeros(M)
     e = np.empty(len(d))
     for n in range(len(d)):
+        # Reference vector x_n, zero before the recording starts.
         x = np.zeros(M)
         for j in range(M):
             if n - j >= 0:
                 x[j] = r[n - j]
+        # Residual with the current coefficients, as in the baseline.
         e[n] = d[n] - w @ x
+        # CHANGE vs baseline: the step is divided by the reference
+        # energy x_n^T x_n, so the effective step size no longer depends on
+        # the reference amplitude. eps avoids division by zero when x = 0.
         w = w + mu / (eps + x @ x) * e[n] * x
     return e, w
