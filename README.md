@@ -54,7 +54,7 @@ There is no optional interface.
 - Python 3.14.10
 - Exact package versions in [`requirements.txt`](requirements.txt)
   (main ones: numpy 2.5.5, scipy 1.18.1, matplotlib 3.11.2, pytest 9.2.0)
-- CPU: AMD 7500F
+- CPU: AMD Ryzen 5 7500F
   no GPU needed
 
 Other operating systems with Python 3.14 should work; only the
@@ -154,7 +154,7 @@ Mean output SNR in dB over 20 test recordings
 | pathway change | −2.0 | 2.1 | 12.6 | 10.7 | +10.51 [+10.36, +10.66] |
 | leakage | 0.2 | 9.2 | 12.4 | 9.7 | +3.21 [+2.84, +3.58] |
 
-Median runtime per 3000-sample recording: LMS 8.3 ms, NLMS 10.9 ms
+Median runtime per 3000-sample recording: LMS 7.2 ms, NLMS 14.6 ms
 (see `results/timing.csv`).
 
 | Figure | Shows |
@@ -169,8 +169,10 @@ Median runtime per 3000-sample recording: LMS 8.3 ms, NLMS 10.9 ms
 - Only one interference model (50 Hz with a 3-tap pathway) is tested.
 - NLMS makes the output worse than the unfiltered input when interference
   is weak (scale 0.1).
-- Reference leakage violates the method's core assumption; both methods then
-  partly cancel the ECG itself, and normalisation does not fix this.
+- Reference leakage violates the method's core assumption: NLMS loses
+  2.3 dB relative to the leak-free case (part of the ECG is treated as
+  interference), while slow-adapting LMS is almost unaffected.
+  Normalisation does not fix this.
 - Runtime is measured with pure-Python loops on one machine; absolute times
   are not representative of optimised implementations.
 
